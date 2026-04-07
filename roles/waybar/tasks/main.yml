@@ -1,0 +1,35 @@
+---
+- name: Find CPU temperature hwmon path
+  ansible.builtin.shell: |
+    grep -l "k10temp\|coretemp" /sys/class/hwmon/hwmon*/name | head -n 1 | sed 's/name$/temp1_input/'
+  register: cpu_hwmon_path_raw
+  changed_when: false
+  ignore_errors: true
+
+- name: Set CPU hwmon path fact
+  ansible.builtin.set_fact:
+    cpu_hwmon_path: "{{ cpu_hwmon_path_raw.stdout | default('') }}"
+
+- name: Ensure waybar configuration directory exists
+  ansible.builtin.file:
+    path: "{{ lookup('env','HOME') }}/.config/waybar"
+    state: directory
+    mode: '0755'
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"
+
+- name: Copy waybar config file
+  ansible.builtin.template:
+    src: config.jsonc
+    dest: "{{ lookup('env','HOME') }}/.config/waybar/config"
+    mode: '0644'
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"
+
+- name: Copy waybar style file
+  ansible.builtin.template:
+    src: style.css
+    dest: "{{ lookup('env','HOME') }}/.config/waybar/style.css"
+    mode: '0644'
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"

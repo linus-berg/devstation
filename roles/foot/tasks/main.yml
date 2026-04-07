@@ -1,0 +1,16 @@
+---
+- name: Ensure foot configuration directory exists
+  ansible.builtin.file:
+    path: "{{ lookup('env','HOME') }}/.config/foot"
+    state: directory
+    mode: '0755'
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"
+
+- name: Copy foot configuration file
+  ansible.builtin.template:
+    src: foot.ini
+    dest: "{{ lookup('env','HOME') }}/.config/foot/foot.ini"
+    mode: '0644'
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"

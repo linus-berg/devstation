@@ -1,0 +1,29 @@
+---
+common_packages:
+  - lm_sensors
+  - gh
+  - direnv
+  - podman
+  - podman-compose
+  - distrobox
+  - du-dust
+  - bat
+  - git-delta
+  - zsh
+  - ripgrep
+  - fd-find
+  - fzf
+  - git
+  - curl
+  - wget
+  - htop
+  - tree
+  - unzip
+  - jq
+  - vim
+  - tmux
+  - python3-pip
+  - python3-devel
+  - openssl-devel
+  - libffi-devel
+  - zlib-devel

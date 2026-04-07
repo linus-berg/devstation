@@ -1,0 +1,32 @@
+---
+- name: Ensure installation directory exists
+  ansible.builtin.file:
+    path: "{{ jetbrains_toolbox_install_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Download JetBrains Toolbox
+  ansible.builtin.get_url:
+    url: "{{ jetbrains_toolbox_url }}"
+    dest: "/tmp/jetbrains-toolbox-{{ jetbrains_toolbox_version }}.tar.gz"
+    mode: "0644"
+
+- name: Extract JetBrains Toolbox
+  ansible.builtin.unarchive:
+    src: "/tmp/jetbrains-toolbox-{{ jetbrains_toolbox_version }}.tar.gz"
+    dest: "{{ jetbrains_toolbox_install_dir }}"
+    remote_src: true
+    extra_opts:
+      - --strip-components=2
+    creates: "{{ jetbrains_toolbox_install_dir }}/jetbrains-toolbox"
+
+- name: Create symlink to jetbrains-toolbox
+  ansible.builtin.file:
+    src: "{{ jetbrains_toolbox_install_dir }}/jetbrains-toolbox"
+    dest: /usr/local/bin/jetbrains-toolbox
+    state: link
+
+- name: Clean up temporary archive
+  ansible.builtin.file:
+    path: "/tmp/jetbrains-toolbox-{{ jetbrains_toolbox_version }}.tar.gz"
+    state: absent

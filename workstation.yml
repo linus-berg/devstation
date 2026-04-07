@@ -1,0 +1,14 @@
+---
+- hosts: workstation
+  become: true
+  connection: local
+  roles:
+    - common
+    - fonts
+    - neovim
+    - sway
+    - foot
+    - mako
+    - waybar
+    - jetbrains_toolbox
+    - flatpak

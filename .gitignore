@@ -1,0 +1,29 @@
+# Ansible files
+*.retry
+*.log
+ansible.cfg (if it contains secrets)
+inventory/hosts (if it contains static IP addresses)
+
+# Ansible Vault
+*vault*
+.vault_password
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Python
+*.pyc
+__pycache__/
+
+# Local Environment
+.env
+.direnv/
+.venv/
+node_modules/
+
+# Temporary files
+/tmp/
+*.tmp
+*.swp
+*~

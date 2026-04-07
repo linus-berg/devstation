@@ -1,0 +1,16 @@
+---
+- name: Ensure mako configuration directory exists
+  ansible.builtin.file:
+    path: "{{ lookup('env','HOME') }}/.config/mako"
+    state: directory
+    mode: '0755'
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"
+
+- name: Copy mako configuration file
+  ansible.builtin.template:
+    src: config
+    dest: "{{ lookup('env','HOME') }}/.config/mako/config"
+    mode: '0644'
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"

@@ -1,0 +1,36 @@
+---
+- stat:
+    path: "{{ lookup('env','HOME') }}/.config/nvim/init.lua"
+  register: p
+
+- name: Read-write lazyvim checkout from github
+  ansible.builtin.git:
+    repo: https://github.com/LazyVim/starter.git
+    dest: "{{ lookup('env','HOME') }}/.config/nvim"
+  when: p.stat.exists is defined and not p.stat.exists
+
+- name: "Find all files and folders in nvim folder"
+  find:
+    path: "{{ lookup('env','HOME') }}/.config/nvim"
+    file_type: any
+    recurse: true
+    hidden: true
+  register: folder_contents
+
+- name: Recursively change ownership
+  file:
+    path: "{{ item.path }}"
+    owner: "{{ workstation_user }}"
+    group: "{{ workstation_user }}"
+  loop: "{{ folder_contents.files }}"
+
+- name: Ensure config set in init.lua
+  ansible.builtin.lineinfile:
+    path: "{{ lookup('env','HOME') }}/.config/nvim/init.lua"
+    line: require("extra")
+
+- name: Copy extra.lua file
+  ansible.builtin.copy:
+    src: extra.lua
+    dest: "{{ lookup('env','HOME') }}/.config/nvim/lua/extra.lua"
+    mode: "0644"

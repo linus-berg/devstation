@@ -1,0 +1,13 @@
+---
+- name: Install fonts for icons and coding
+  ansible.builtin.dnf:
+    name:
+      - jetbrains-mono-fonts-all
+      - google-noto-sans-symbols2-fonts
+      - fontawesome-fonts
+      - fontawesome-fonts-web
+    state: present
+
+- name: Update font cache
+  ansible.builtin.command: fc-cache -fv
+  changed_when: false

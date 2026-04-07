@@ -1,0 +1,13 @@
+---
+- name: Install the latest version of neovim
+  ansible.builtin.dnf:
+    name:
+      - neovim
+    state: latest
+
+- name: Ensure alias is set for neovim
+  ansible.builtin.lineinfile:
+    path: "{{ lookup('env','HOME') }}/.zshrc"
+    line: alias vim="nvim"
+
+- import_tasks: lazyvim.yml

@@ -1,0 +1,8 @@
+---
+# Use the current system user's name automatically
+workstation_user: "{{ lookup('env', 'USER') }}"
+
+sway_caps_lock_rebind: true
+
+# Tool versions
+jetbrains_toolbox_version: 3.4.1.78303

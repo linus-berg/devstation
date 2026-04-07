@@ -1,0 +1,11 @@
+input "type:keyboard" {
+    xkb_layout "{{ sway_kb_layout }}"
+    {% set options = [sway_kb_options] %}
+    {% if sway_caps_lock_rebind | bool %}
+    {% set _ = options.append('caps:ctrl_modifier') %}
+    {% endif %}
+    xkb_options "{{ options | select('defined') | select('ne', '') | join(',') }}"
+}
+
+input "type:keyboard" repeat_delay {{ sway_kb_repeat_delay }}
+input "type:keyboard" repeat_rate {{ sway_kb_repeat_rate }}

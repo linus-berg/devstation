@@ -1,0 +1,28 @@
+---
+sway_cfg_dir: /etc/sway/config.d
+
+# Keyboard settings
+sway_kb_layout: "us,se"
+sway_kb_options: "grp:win_space_toggle"
+sway_kb_repeat_delay: 165
+sway_kb_repeat_rate: 65
+
+# If true, rebind Caps Lock to Control
+sway_caps_lock_rebind: false
+
+# Wallpaper settings
+sway_wallpaper_path: /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png
+sway_wallpaper_mode: fill
+
+sway_packages:
+  - sway
+  - waybar
+  - wmenu
+  - mako
+  - grim
+  - slurp
+  - wl-clipboard
+  - swayidle
+  - swaylock
+  - foot
+  - alacritty

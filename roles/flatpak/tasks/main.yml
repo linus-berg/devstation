@@ -1,0 +1,34 @@
+---
+- name: Ensure flatpak is installed
+  ansible.builtin.dnf:
+    name: flatpak
+    state: present
+
+- name: Add flathub remote
+  community.general.flatpak_remote:
+    name: "{{ item.name }}"
+    state: present
+    flatpakrepo_url: "{{ item.url }}"
+    method: system
+  loop: "{{ flatpak_remotes }}"
+
+- name: Install flatpak applications
+  community.general.flatpak:
+    name: "{{ item }}"
+    state: present
+    method: system
+  loop: "{{ flatpak_packages }}"
+
+- name: Find all flatpak export binaries
+  ansible.builtin.find:
+    paths: /var/lib/flatpak/exports/bin
+    file_type: any
+  register: flatpak_binaries
+
+- name: Symlink flatpak binaries to /usr/bin
+  ansible.builtin.file:
+    src: "{{ item.path }}"
+    dest: "/usr/bin/{{ item.path | basename }}"
+    state: link
+    force: true
+  loop: "{{ flatpak_binaries.files }}"

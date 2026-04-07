@@ -1,0 +1,4 @@
+---
+jetbrains_toolbox_version: 3.4.1.78303
+jetbrains_toolbox_url: "https://download.jetbrains.com/toolbox/jetbrains-toolbox-{{ jetbrains_toolbox_version }}.tar.gz"
+jetbrains_toolbox_install_dir: /opt/jetbrains-toolbox
