@@ -1,5 +1,6 @@
 ---
 common_packages:
+  - "@development-tools"
   - lm_sensors
   - gh
   - direnv
@@ -27,3 +28,9 @@ common_packages:
   - openssl-devel
   - libffi-devel
   - zlib-devel
+
+# Written to ~/.gitconfig. Add your own settings (user.name, ...) here.
+common_git_config:
+  core.pager: delta
+  interactive.diffFilter: delta --color-only
+  delta.navigate: "true"

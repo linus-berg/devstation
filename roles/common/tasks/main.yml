@@ -3,10 +3,41 @@
   ansible.builtin.dnf:
     name: "{{ common_packages }}"
     state: present
+  become: true
 
-- name: Ensure flatpak and local bin paths are in the user's PATH
-  ansible.builtin.lineinfile:
-    path: "{{ lookup('env','HOME') }}/.zshrc"
-    line: 'export PATH="$PATH:/var/lib/flatpak/exports/bin:$HOME/.local/share/flatpak/exports/bin:$HOME/.local/bin"'
-    state: present
+- name: Use zsh as the login shell
+  ansible.builtin.user:
+    name: "{{ workstation_user }}"
+    shell: /usr/bin/zsh
+  become: true
+
+- name: Configure zsh
+  ansible.builtin.blockinfile:
+    path: "{{ workstation_home }}/.zshrc"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK: common"
     create: true
+    mode: "0644"
+    block: |
+      HISTFILE=~/.zsh_history
+      HISTSIZE=10000
+      SAVEHIST=10000
+      setopt hist_ignore_dups share_history
+
+      autoload -Uz compinit && compinit
+
+      export PATH="$PATH:/var/lib/flatpak/exports/bin:$HOME/.local/share/flatpak/exports/bin:$HOME/.local/bin"
+
+      # fzf: Ctrl-R searches history, Ctrl-T inserts a file, Alt-C changes directory
+      source /usr/share/fzf/shell/key-bindings.zsh
+
+      # direnv: load .envrc when entering a directory
+      eval "$(direnv hook zsh)"
+
+- name: Apply global git settings
+  community.general.git_config:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    scope: global
+  loop: "{{ common_git_config | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"

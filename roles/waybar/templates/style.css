@@ -1,58 +1,58 @@
+/* Dark bar with amber accents, matching the sway window colours */
+@define-color accent #ffb300;
+@define-color background rgba(0, 0, 0, 0.85);
+@define-color surface #212121;
+@define-color muted #888888;
+@define-color urgent #e53935;
+
 * {
     border: none;
     border-radius: 0;
-    font-family: "JetBrainsMono Nerd Font", "Cousine Bold", "Awesome 10", Helvetica, Arial, sans-serif;
+    font-family: "JetBrainsMono Nerd Font", "Font Awesome 6 Free", "Font Awesome 6 Brands", sans-serif;
     font-size: 13px;
     min-height: 0;
 }
 
 window#waybar {
-    background-color: rgba(0, 0, 0, 0.8);
-    border-bottom: 3px solid rgba(100, 114, 125, 0.5);
+    background-color: @background;
+    border-top: 2px solid @accent;
     color: #ffffff;
-    transition-property: background-color;
-    transition-duration: .5s;
 }
 
 #workspaces button {
-    padding: 0 5px;
+    padding: 0 8px;
     background-color: transparent;
-    color: #ffffff;
-    border-bottom: 3px solid transparent;
-}
-
-#workspaces button.focused {
-    background-color: #64727D;
-    border-bottom: 3px solid #ffffff;
+    color: @muted;
 }
 
 #workspaces button:hover {
-    background: rgba(0, 0, 0, 0.2);
+    background: @surface;
     box-shadow: inherit;
     text-shadow: inherit;
-    border-bottom: 3px solid #ffffff;
+}
+
+#workspaces button.focused {
+    background-color: @accent;
+    color: #000000;
+}
+
+#workspaces button.urgent {
+    background-color: @urgent;
+    color: #ffffff;
 }
 
 #mode {
-    background-color: #64727D;
-    border-bottom: 3px solid #ffffff;
+    padding: 0 10px;
+    background-color: @accent;
+    color: #000000;
 }
 
-#clock,
-#battery,
-#cpu,
-#memory,
-#temperature,
-#backlight,
-#network,
-#pulseaudio,
-#custom-media,
-#tray,
-#mode,
-#idle_inhibitor,
-#mpd {
-    padding: 0 10px;
-    color: #ffffff;
+#taskbar button {
+    padding: 0 4px;
+}
+
+#taskbar button.active {
+    background-color: @surface;
 }
 
 #window,
@@ -60,62 +60,42 @@ window#waybar {
     margin: 0 4px;
 }
 
-#clock {
-    background-color: #64727D;
-}
-
-#battery {
-    background-color: #ffffff;
-    color: #000000;
-}
-
-#battery.charging, #battery.plugged {
+#clock,
+#battery,
+#cpu,
+#memory,
+#temperature,
+#network,
+#tray {
+    padding: 0 10px;
     color: #ffffff;
-    background-color: #26A65B;
+}
+
+#clock {
+    color: @accent;
+}
+
+#battery.warning:not(.charging) {
+    color: @accent;
+}
+
+#temperature.critical,
+#network.disconnected,
+#battery.critical:not(.charging) {
+    color: @urgent;
 }
 
 @keyframes blink {
     to {
-        background-color: #ffffff;
-        color: #000000;
+        background-color: @urgent;
+        color: #ffffff;
     }
 }
 
 #battery.critical:not(.charging) {
-    background-color: #f53c3c;
-    color: #ffffff;
     animation-name: blink;
     animation-duration: 0.5s;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
     animation-direction: alternate;
-}
-
-#cpu {
-    background-color: #2ecc71;
-    color: #000000;
-}
-
-#memory {
-    background-color: #9b59b6;
-}
-
-#network {
-    background-color: #2980b9;
-}
-
-#network.disconnected {
-    background-color: #f53c3c;
-}
-
-#temperature {
-    background-color: #f0932b;
-}
-
-#temperature.critical {
-    background-color: #eb4d4b;
-}
-
-#tray {
-    background-color: #2980b9;
 }

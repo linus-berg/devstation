@@ -1,12 +1,13 @@
 # Ansible files
 *.retry
 *.log
-ansible.cfg (if it contains secrets)
-inventory/hosts (if it contains static IP addresses)
 
-# Ansible Vault
-*vault*
-.vault_password
+# ansible-lint cache (collections it installs from requirements.yml)
+.ansible/
+
+# Ansible Vault password files. Encrypted vault files themselves are safe to
+# commit, so don't ignore those.
+.vault_pass*
 
 # System Files
 .DS_Store

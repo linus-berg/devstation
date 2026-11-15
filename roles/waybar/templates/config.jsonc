@@ -27,9 +27,6 @@
         "tooltip-format": "{title}",
         "on-click": "activate",
         "on-click-middle": "close",
-        "ignore-list": [
-           "Alacritty"
-        ],
         "app_ids-mapping": {
             "firefoxdeveloperedition": "firefox-developer-edition"
         }
@@ -54,9 +51,10 @@
     },
     "temperature": {
         "critical-threshold": 80,
-        {% if cpu_hwmon_path %}
-        "hwmon-path": "{{ cpu_hwmon_path }}",
-        {% endif %}
+{% if waybar_cpu_hwmon_dir %}
+        "hwmon-path-abs": "{{ waybar_cpu_hwmon_dir }}",
+        "input-filename": "temp1_input",
+{% endif %}
         "format": "{temperatureC}°C {icon}",
         "format-icons": ["", "", ""]
     },

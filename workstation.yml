@@ -1,14 +1,29 @@
 ---
-- hosts: workstation
-  become: true
+# Tasks run as you by default, so files in your home directory are owned by
+# you. Anything that changes the system opts in to sudo: whole roles below, or
+# individual tasks inside the mixed roles (common, neovim).
+- name: Set up developer workstation
+  hosts: workstation
   connection: local
+  become: false
+
+  pre_tasks:
+    - name: Refuse to run as root
+      ansible.builtin.assert:
+        that: workstation_user != 'root'
+        fail_msg: >-
+          Run the playbook as your normal user, not with sudo. It escalates
+          privileges itself where needed.
+        quiet: true
+      tags: always
+
   roles:
-    - common
-    - fonts
-    - neovim
-    - sway
-    - foot
-    - mako
-    - waybar
-    - jetbrains_toolbox
-    - flatpak
+    - { role: common, tags: common }
+    - { role: fonts, tags: fonts, become: true }
+    - { role: neovim, tags: neovim }
+    - { role: sway, tags: sway, become: true }
+    - { role: foot, tags: foot }
+    - { role: mako, tags: mako }
+    - { role: waybar, tags: waybar }
+    - { role: jetbrains_toolbox, tags: jetbrains_toolbox, become: true }
+    - { role: flatpak, tags: flatpak, become: true }

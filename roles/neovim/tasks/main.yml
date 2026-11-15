@@ -1,13 +1,39 @@
 ---
+# lazygit isn't in the Fedora repos. This is the same repo definition that
+# `dnf copr enable atim/lazygit` writes.
+- name: Enable the lazygit COPR repository
+  ansible.builtin.yum_repository:
+    name: copr:copr.fedorainfracloud.org:atim:lazygit
+    file: _copr:copr.fedorainfracloud.org:atim:lazygit
+    description: Copr repo for lazygit owned by atim
+    baseurl: https://download.copr.fedorainfracloud.org/results/atim/lazygit/fedora-$releasever-$basearch/
+    gpgcheck: true
+    gpgkey: https://download.copr.fedorainfracloud.org/results/atim/lazygit/pubkey.gpg
+    skip_if_unavailable: true
+    mode: "0644"
+  become: true
+
 - name: Install the latest version of neovim
   ansible.builtin.dnf:
-    name:
-      - neovim
-    state: latest
+    name: neovim
+    state: latest  # noqa: package-latest
+  become: true
 
-- name: Ensure alias is set for neovim
-  ansible.builtin.lineinfile:
-    path: "{{ lookup('env','HOME') }}/.zshrc"
-    line: alias vim="nvim"
+- name: Install LazyVim dependencies
+  ansible.builtin.dnf:
+    name: "{{ neovim_packages }}"
+    state: present
+  become: true
+  # On a first --check run the lazygit repo above isn't really added yet
+  ignore_errors: "{{ ansible_check_mode }}"
 
-- import_tasks: lazyvim.yml
+- name: Alias vim to nvim in zsh
+  ansible.builtin.blockinfile:
+    path: "{{ workstation_home }}/.zshrc"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK: neovim"
+    create: true
+    mode: "0644"
+    block: alias vim="nvim"
+
+- name: Set up LazyVim
+  ansible.builtin.import_tasks: lazyvim.yml

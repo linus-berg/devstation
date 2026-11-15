@@ -14,6 +14,10 @@ sway_caps_lock_rebind: false
 sway_wallpaper_path: /usr/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png
 sway_wallpaper_mode: fill
 
+# Idle: lock the screen after this many seconds, then turn the displays off
+sway_idle_lock_timeout: 300
+sway_idle_display_off_timeout: 600
+
 sway_packages:
   - sway
   - waybar
@@ -21,8 +25,9 @@ sway_packages:
   - mako
   - grim
   - slurp
+  - grimshot
+  - libnotify  # notify-send, for grimshot --notify
   - wl-clipboard
   - swayidle
   - swaylock
   - foot
-  - alacritty

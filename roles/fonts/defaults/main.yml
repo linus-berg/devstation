@@ -1,0 +1,14 @@
+---
+fonts_packages:
+  - jetbrains-mono-fonts-all
+  - google-noto-sans-symbols2-fonts
+  - fontawesome-6-free-fonts
+  - fontawesome-6-brands-fonts
+  - terminus-fonts  # sway title bars
+
+# JetBrainsMono Nerd Font (used by foot, LazyVim and waybar), from
+# https://github.com/ryanoasis/nerd-fonts/releases. Bump the version to upgrade;
+# the download is verified against the release's SHA-256.txt.
+fonts_nerd_font_version: 3.5.1
+fonts_nerd_font_release_url: "https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ fonts_nerd_font_version }}"
+fonts_nerd_font_dir: /usr/local/share/fonts/JetBrainsMonoNerdFont

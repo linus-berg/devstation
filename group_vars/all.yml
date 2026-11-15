@@ -1,8 +1,6 @@
 ---
-# Use the current system user's name automatically
+# The user running the playbook (never root; see the check in workstation.yml)
 workstation_user: "{{ lookup('env', 'USER') }}"
+workstation_home: "{{ lookup('env', 'HOME') }}"
 
 sway_caps_lock_rebind: true
-
-# Tool versions
-jetbrains_toolbox_version: 3.4.1.78303

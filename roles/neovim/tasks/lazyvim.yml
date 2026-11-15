@@ -1,36 +1,25 @@
 ---
-- stat:
-    path: "{{ lookup('env','HOME') }}/.config/nvim/init.lua"
-  register: p
+- name: Check for an existing Neovim config
+  ansible.builtin.stat:
+    path: "{{ workstation_home }}/.config/nvim/init.lua"
+  register: neovim_init_lua
 
-- name: Read-write lazyvim checkout from github
+- name: Clone the LazyVim starter config
   ansible.builtin.git:
     repo: https://github.com/LazyVim/starter.git
-    dest: "{{ lookup('env','HOME') }}/.config/nvim"
-  when: p.stat.exists is defined and not p.stat.exists
+    dest: "{{ workstation_home }}/.config/nvim"
+    version: main
+  when: not neovim_init_lua.stat.exists
 
-- name: "Find all files and folders in nvim folder"
-  find:
-    path: "{{ lookup('env','HOME') }}/.config/nvim"
-    file_type: any
-    recurse: true
-    hidden: true
-  register: folder_contents
-
-- name: Recursively change ownership
-  file:
-    path: "{{ item.path }}"
-    owner: "{{ workstation_user }}"
-    group: "{{ workstation_user }}"
-  loop: "{{ folder_contents.files }}"
-
-- name: Ensure config set in init.lua
+- name: Load extra.lua from init.lua
   ansible.builtin.lineinfile:
-    path: "{{ lookup('env','HOME') }}/.config/nvim/init.lua"
+    path: "{{ workstation_home }}/.config/nvim/init.lua"
     line: require("extra")
+    create: true  # only matters in check mode, before the clone has happened
+    mode: "0644"
 
-- name: Copy extra.lua file
+- name: Copy extra.lua
   ansible.builtin.copy:
     src: extra.lua
-    dest: "{{ lookup('env','HOME') }}/.config/nvim/lua/extra.lua"
+    dest: "{{ workstation_home }}/.config/nvim/lua/extra.lua"
     mode: "0644"

@@ -1,4 +1,6 @@
 ---
-jetbrains_toolbox_version: 3.4.1.78303
+# Bump the version to upgrade (latest: https://www.jetbrains.com/toolbox-app/).
+# The download is verified against the .sha256 file JetBrains publishes next to it.
+jetbrains_toolbox_version: 3.9.1.89198
 jetbrains_toolbox_url: "https://download.jetbrains.com/toolbox/jetbrains-toolbox-{{ jetbrains_toolbox_version }}.tar.gz"
 jetbrains_toolbox_install_dir: /opt/jetbrains-toolbox

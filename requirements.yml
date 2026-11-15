@@ -1,0 +1,6 @@
+---
+# Install with: ansible-galaxy collection install -r requirements.yml
+# (already included if you installed the full `ansible` package rather than
+# just `ansible-core`)
+collections:
+  - name: community.general

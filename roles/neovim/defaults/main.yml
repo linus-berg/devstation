@@ -1,0 +1,11 @@
+---
+# What LazyVim needs beyond Neovim itself: a C compiler and tree-sitter CLI to
+# build Treesitter parsers, Node.js/npm for language servers installed by
+# Mason, and lazygit for its git UI (<leader>gg).
+neovim_packages:
+  - gcc
+  - make
+  - tree-sitter-cli
+  - nodejs
+  - npm
+  - lazygit

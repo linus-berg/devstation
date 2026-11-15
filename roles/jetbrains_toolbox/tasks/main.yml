@@ -1,32 +1,75 @@
 ---
-- name: Ensure installation directory exists
-  ansible.builtin.file:
-    path: "{{ jetbrains_toolbox_install_dir }}"
-    state: directory
+# The copy in /opt only bootstraps Toolbox. On first launch it installs itself
+# into ~/.local/share/JetBrains/Toolbox and updates itself there.
+- name: Read installed JetBrains Toolbox version
+  ansible.builtin.slurp:
+    src: "{{ jetbrains_toolbox_install_dir }}/.installed-version"
+  register: jetbrains_toolbox_marker
+  failed_when: false  # not installed yet
+
+- name: Install JetBrains Toolbox {{ jetbrains_toolbox_version }}
+  when: jetbrains_toolbox_marker.content | default('') | b64decode | trim != jetbrains_toolbox_version | string
+  block:
+    - name: Create temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: -jetbrains-toolbox
+      check_mode: false  # so check mode can still preview the download
+      register: jetbrains_toolbox_tmp
+
+    - name: Download JetBrains Toolbox
+      ansible.builtin.get_url:
+        url: "{{ jetbrains_toolbox_url }}"
+        dest: "{{ jetbrains_toolbox_tmp.path }}/jetbrains-toolbox.tar.gz"
+        checksum: "sha256:{{ jetbrains_toolbox_url }}.sha256"
+        mode: "0644"
+
+    - name: Remove previous JetBrains Toolbox version
+      ansible.builtin.file:
+        path: "{{ jetbrains_toolbox_install_dir }}"
+        state: absent
+
+    - name: Create installation directory
+      ansible.builtin.file:
+        path: "{{ jetbrains_toolbox_install_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Extract JetBrains Toolbox
+      ansible.builtin.unarchive:
+        src: "{{ jetbrains_toolbox_tmp.path }}/jetbrains-toolbox.tar.gz"
+        dest: "{{ jetbrains_toolbox_install_dir }}"
+        remote_src: true
+        extra_opts:
+          - --strip-components=1
+      when: not ansible_check_mode  # nothing was downloaded
+
+    - name: Record installed JetBrains Toolbox version
+      ansible.builtin.copy:
+        content: "{{ jetbrains_toolbox_version }}\n"
+        dest: "{{ jetbrains_toolbox_install_dir }}/.installed-version"
+        mode: "0644"
+
+  always:
+    - name: Remove temporary download directory
+      ansible.builtin.file:
+        path: "{{ jetbrains_toolbox_tmp.path }}"
+        state: absent
+      check_mode: false
+      when: jetbrains_toolbox_tmp.path is defined
+
+- name: Install jetbrains-toolbox launcher
+  ansible.builtin.template:
+    src: jetbrains-toolbox.sh.j2
+    dest: /usr/local/bin/jetbrains-toolbox
     mode: "0755"
 
-- name: Download JetBrains Toolbox
-  ansible.builtin.get_url:
-    url: "{{ jetbrains_toolbox_url }}"
-    dest: "/tmp/jetbrains-toolbox-{{ jetbrains_toolbox_version }}.tar.gz"
+# Toolbox adds this to ~/.profile and ~/.bash_profile, which zsh doesn't read
+- name: Add JetBrains Toolbox IDE scripts to PATH in zsh
+  ansible.builtin.blockinfile:
+    path: "{{ workstation_home }}/.zshrc"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK: jetbrains_toolbox"
+    create: true
     mode: "0644"
-
-- name: Extract JetBrains Toolbox
-  ansible.builtin.unarchive:
-    src: "/tmp/jetbrains-toolbox-{{ jetbrains_toolbox_version }}.tar.gz"
-    dest: "{{ jetbrains_toolbox_install_dir }}"
-    remote_src: true
-    extra_opts:
-      - --strip-components=2
-    creates: "{{ jetbrains_toolbox_install_dir }}/jetbrains-toolbox"
-
-- name: Create symlink to jetbrains-toolbox
-  ansible.builtin.file:
-    src: "{{ jetbrains_toolbox_install_dir }}/jetbrains-toolbox"
-    dest: /usr/local/bin/jetbrains-toolbox
-    state: link
-
-- name: Clean up temporary archive
-  ansible.builtin.file:
-    path: "/tmp/jetbrains-toolbox-{{ jetbrains_toolbox_version }}.tar.gz"
-    state: absent
+    block: export PATH="$PATH:$HOME/.local/share/JetBrains/Toolbox/scripts"
+  become: false

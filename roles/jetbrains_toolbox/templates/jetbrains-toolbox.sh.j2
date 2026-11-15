@@ -1,0 +1,13 @@
+#!/bin/sh
+# {{ ansible_managed }}
+# Prefer the copy Toolbox installs and updates in your home directory; fall
+# back to the bootstrap copy in {{ jetbrains_toolbox_install_dir }} on first launch.
+if [ "$(id -u)" -eq 0 ]; then
+  echo "jetbrains-toolbox: do not run as root; run it as your normal user." >&2
+  exit 1
+fi
+user_copy="$HOME/.local/share/JetBrains/Toolbox/bin/jetbrains-toolbox"
+if [ -x "$user_copy" ]; then
+  exec "$user_copy" "$@"
+fi
+exec "{{ jetbrains_toolbox_install_dir }}/bin/jetbrains-toolbox" "$@"

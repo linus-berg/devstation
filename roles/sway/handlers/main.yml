@@ -1,0 +1,10 @@
+---
+# Needs SWAYSOCK from your environment, so it only reloads when the playbook
+# runs inside a sway session. Outside one (e.g. the first install from a TTY)
+# it does nothing; the config is read on the next login.
+- name: Reload sway
+  ansible.builtin.command: swaymsg reload
+  become: false
+  register: sway_reload
+  changed_when: sway_reload.rc == 0
+  failed_when: false

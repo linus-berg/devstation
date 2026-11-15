@@ -4,49 +4,38 @@
     name: "{{ sway_packages }}"
     state: present
 
-- name: Copy font config file
-  ansible.builtin.copy:
-    src: 1000-font.conf
-    dest: "{{ sway_cfg_dir }}/1000-font.conf"
-    mode: '0644'
+- name: Ensure sway config directory exists
+  ansible.builtin.file:
+    path: "{{ sway_cfg_dir }}"
+    state: directory
+    mode: "0755"
 
-- name: Copy status bar config file
+- name: Copy sway config files
   ansible.builtin.copy:
-    src: 1000-bar.conf
-    dest: "{{ sway_cfg_dir }}/1000-bar.conf"
-    mode: '0644'
+    src: "{{ item }}"
+    dest: "{{ sway_cfg_dir }}/{{ item }}"
+    mode: "0644"
+  loop:
+    - 1000-bar.conf
+    - 1000-colours.conf
+    - 1000-commands.conf
+    - 1000-font.conf
+    - 1000-mouse.conf
+  notify: Reload sway
 
-- name: Copy mouse config file
-  ansible.builtin.copy:
-    src: 1000-mouse.conf
-    dest: "{{ sway_cfg_dir }}/1000-mouse.conf"
-    mode: '0644'
-
-- name: Copy colours config file
-  ansible.builtin.copy:
-    src: 1000-colours.conf
-    dest: "{{ sway_cfg_dir }}/1000-colours.conf"
-    mode: '0644'
-
-- name: Copy commands config file
-  ansible.builtin.copy:
-    src: 1000-commands.conf
-    dest: "{{ sway_cfg_dir }}/1000-commands.conf"
-    mode: '0644'
-
-- name: Deploy merged keyboard configuration
+- name: Deploy templated sway config files
   ansible.builtin.template:
-    src: 1000-keyboard.conf.j2
-    dest: "{{ sway_cfg_dir }}/1000-keyboard.conf"
-    mode: '0644'
-
-- name: Deploy wallpaper configuration
-  ansible.builtin.template:
-    src: 1002-wallpaper.conf.j2
-    dest: "{{ sway_cfg_dir }}/1002-wallpaper.conf"
-    mode: '0644'
+    src: "{{ item }}.j2"
+    dest: "{{ sway_cfg_dir }}/{{ item }}"
+    mode: "0644"
+  loop:
+    - 1000-idle.conf
+    - 1000-keyboard.conf
+    - 1002-wallpaper.conf
+  notify: Reload sway
 
 - name: Remove old capslock config file if exists
   ansible.builtin.file:
     path: "{{ sway_cfg_dir }}/1001-capslock.conf"
     state: absent
+  notify: Reload sway

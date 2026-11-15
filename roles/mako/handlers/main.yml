@@ -1,0 +1,7 @@
+---
+# Does nothing if mako isn't running; it reads the new config when it starts.
+- name: Reload mako
+  ansible.builtin.command: makoctl reload
+  register: mako_reload
+  changed_when: mako_reload.rc == 0
+  failed_when: false

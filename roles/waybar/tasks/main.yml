@@ -1,35 +1,36 @@
 ---
-- name: Find CPU temperature hwmon path
+# hwmonN numbers can change between boots, so use the sensor's stable device
+# path instead (waybar's hwmon-path-abs, e.g. /sys/devices/platform/coretemp.0/hwmon).
+- name: Find the CPU temperature sensor
   ansible.builtin.shell: |
-    grep -l "k10temp\|coretemp" /sys/class/hwmon/hwmon*/name | head -n 1 | sed 's/name$/temp1_input/'
-  register: cpu_hwmon_path_raw
+    for dir in /sys/class/hwmon/hwmon*; do
+      if grep -sqx -e k10temp -e coretemp "$dir/name"; then
+        dirname "$(readlink -f "$dir")"
+        break
+      fi
+    done
+  register: waybar_cpu_hwmon
   changed_when: false
-  ignore_errors: true
-
-- name: Set CPU hwmon path fact
-  ansible.builtin.set_fact:
-    cpu_hwmon_path: "{{ cpu_hwmon_path_raw.stdout | default('') }}"
+  check_mode: false  # read-only
 
 - name: Ensure waybar configuration directory exists
   ansible.builtin.file:
-    path: "{{ lookup('env','HOME') }}/.config/waybar"
+    path: "{{ workstation_home }}/.config/waybar"
     state: directory
-    mode: '0755'
-    owner: "{{ workstation_user }}"
-    group: "{{ workstation_user }}"
+    mode: "0755"
 
 - name: Copy waybar config file
   ansible.builtin.template:
     src: config.jsonc
-    dest: "{{ lookup('env','HOME') }}/.config/waybar/config"
-    mode: '0644'
-    owner: "{{ workstation_user }}"
-    group: "{{ workstation_user }}"
+    dest: "{{ workstation_home }}/.config/waybar/config"
+    mode: "0644"
+  vars:
+    waybar_cpu_hwmon_dir: "{{ waybar_cpu_hwmon.stdout }}"
+  notify: Reload waybar
 
 - name: Copy waybar style file
   ansible.builtin.template:
     src: style.css
-    dest: "{{ lookup('env','HOME') }}/.config/waybar/style.css"
-    mode: '0644'
-    owner: "{{ workstation_user }}"
-    group: "{{ workstation_user }}"
+    dest: "{{ workstation_home }}/.config/waybar/style.css"
+    mode: "0644"
+  notify: Reload waybar

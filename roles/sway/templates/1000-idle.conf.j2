@@ -1,0 +1,8 @@
+# Lock the screen after {{ sway_idle_lock_timeout }}s idle, turn the displays off after
+# {{ sway_idle_display_off_timeout }}s, and lock before the system goes to sleep.
+# `exec` only runs at login, so changes here apply after logging in again.
+exec swayidle -w \
+    timeout {{ sway_idle_lock_timeout }} 'swaylock -f -c 000000' \
+    timeout {{ sway_idle_display_off_timeout }} 'swaymsg "output * power off"' \
+        resume 'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f -c 000000'

@@ -1,13 +1,67 @@
 ---
 - name: Install fonts for icons and coding
   ansible.builtin.dnf:
-    name:
-      - jetbrains-mono-fonts-all
-      - google-noto-sans-symbols2-fonts
-      - fontawesome-fonts
-      - fontawesome-fonts-web
+    name: "{{ fonts_packages }}"
     state: present
+  notify: Rebuild font cache
 
-- name: Update font cache
-  ansible.builtin.command: fc-cache -fv
-  changed_when: false
+- name: Read installed Nerd Font version
+  ansible.builtin.slurp:
+    src: "{{ fonts_nerd_font_dir }}/.installed-version"
+  register: fonts_nerd_font_marker
+  failed_when: false  # not installed yet
+
+- name: Install JetBrainsMono Nerd Font {{ fonts_nerd_font_version }}
+  when: fonts_nerd_font_marker.content | default('') | b64decode | trim != fonts_nerd_font_version | string
+  block:
+    - name: Create temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: -nerd-font
+      check_mode: false  # so check mode can still preview the download
+      register: fonts_nerd_font_tmp
+
+    - name: Download JetBrainsMono Nerd Font
+      ansible.builtin.get_url:
+        url: "{{ fonts_nerd_font_release_url }}/JetBrainsMono.tar.xz"
+        dest: "{{ fonts_nerd_font_tmp.path }}/JetBrainsMono.tar.xz"
+        checksum: "sha256:{{ fonts_nerd_font_release_url }}/SHA-256.txt"
+        mode: "0644"
+
+    - name: Remove previous Nerd Font version
+      ansible.builtin.file:
+        path: "{{ fonts_nerd_font_dir }}"
+        state: absent
+
+    - name: Create Nerd Font directory
+      ansible.builtin.file:
+        path: "{{ fonts_nerd_font_dir }}"
+        state: directory
+        mode: "0755"
+
+    # Only the regular variant; the Mono, Propo and NL variants add ~190 MB
+    - name: Extract JetBrainsMono Nerd Font
+      ansible.builtin.unarchive:
+        src: "{{ fonts_nerd_font_tmp.path }}/JetBrainsMono.tar.xz"
+        dest: "{{ fonts_nerd_font_dir }}"
+        remote_src: true
+        exclude:
+          - "*NerdFontMono-*"
+          - "*NerdFontPropo-*"
+          - "JetBrainsMonoNL*"
+      when: not ansible_check_mode  # nothing was downloaded
+      notify: Rebuild font cache
+
+    - name: Record installed Nerd Font version
+      ansible.builtin.copy:
+        content: "{{ fonts_nerd_font_version }}\n"
+        dest: "{{ fonts_nerd_font_dir }}/.installed-version"
+        mode: "0644"
+
+  always:
+    - name: Remove temporary download directory
+      ansible.builtin.file:
+        path: "{{ fonts_nerd_font_tmp.path }}"
+        state: absent
+      check_mode: false
+      when: fonts_nerd_font_tmp.path is defined
