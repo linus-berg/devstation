@@ -56,6 +56,7 @@ The window manager configuration.
 - Configures a dark/orange color scheme for window borders and UI elements.
 - Locks the screen with swaylock after 5 minutes idle and turns displays off after 10.
 - Binds screenshot keys (grimshot).
+- Switches to a software cursor in virtual machines, where the hardware cursor is often invisible.
 
 ### 5. **`foot`**
 The terminal emulator.
@@ -125,6 +126,7 @@ Defaults live in each role's `defaults/main.yml`; override them in `group_vars/a
 | `sway_caps_lock_rebind` | Turn Caps Lock into an extra Control key. |
 | `sway_idle_lock_timeout`, `sway_idle_display_off_timeout` | Seconds of idle before locking and before turning displays off. |
 | `sway_wallpaper_path`, `sway_wallpaper_mode` | Wallpaper image and how it's scaled. |
+| `sway_software_cursor` | Draw the mouse cursor in software, for virtual GPUs that don't show the hardware cursor (default: on in VMs, off on bare metal). Applies at the next login. |
 | `fonts_nerd_font_version` | Nerd Fonts release to install. |
 | `jetbrains_toolbox_version` | The specific version of JetBrains Toolbox to install. |
 | `flatpak_packages` | A list of Flatpak app IDs to install. |

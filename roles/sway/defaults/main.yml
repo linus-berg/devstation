@@ -18,6 +18,11 @@ sway_wallpaper_mode: fill
 sway_idle_lock_timeout: 300
 sway_idle_display_off_timeout: 600
 
+# Draw the cursor in software (WLR_NO_HARDWARE_CURSORS=1). Virtual GPUs such
+# as VMware's often don't show wlroots' hardware cursor, leaving it invisible.
+# Takes effect at the next login.
+sway_software_cursor: "{{ ansible_facts['virtualization_role'] == 'guest' }}"
+
 sway_packages:
   - sway
   - waybar

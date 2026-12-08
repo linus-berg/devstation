@@ -34,6 +34,15 @@
     - 1002-wallpaper.conf
   notify: Reload sway
 
+# Sway reads this when it starts, so it goes in /etc/environment (applied by
+# pam_env at login) rather than the sway config.
+- name: Configure software cursor
+  ansible.builtin.lineinfile:
+    path: /etc/environment
+    regexp: '^WLR_NO_HARDWARE_CURSORS='
+    line: WLR_NO_HARDWARE_CURSORS=1
+    state: "{{ 'present' if sway_software_cursor | bool else 'absent' }}"
+
 - name: Remove old capslock config file if exists
   ansible.builtin.file:
     path: "{{ sway_cfg_dir }}/1001-capslock.conf"
