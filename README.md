@@ -52,6 +52,7 @@ A high-performance text editor.
 
 ### 4. **`sway`**
 The window manager configuration.
+- Sets the modifier key (`$mod`) in `/etc/sway/config`.
 - Manages modular configuration files in `/etc/sway/config.d/` (font, bar, mouse, colors, commands, keyboard, idle, wallpaper).
 - Configures a dark/orange color scheme for window borders and UI elements.
 - Locks the screen with swaylock after 5 minutes idle and turns displays off after 10.
@@ -122,6 +123,7 @@ Defaults live in each role's `defaults/main.yml`; override them in `group_vars/a
 | `workstation_user` / `workstation_home` | The user to configure and their home directory (default: whoever runs the playbook). |
 | `common_packages` | DNF packages installed by the `common` role. |
 | `common_git_config` | Global git settings, e.g. delta as pager. Add `user.name`/`user.email` here. |
+| `sway_mod_key` | Modifier for the Sway key bindings: `Mod4` (Super/Windows, the default) or `Mod1` (Alt). |
 | `sway_kb_layout`, `sway_kb_options` | Keyboard layouts and XKB options. |
 | `sway_caps_lock_rebind` | Turn Caps Lock into an extra Control key. |
 | `sway_idle_lock_timeout`, `sway_idle_display_off_timeout` | Seconds of idle before locking and before turning displays off. |

@@ -1,4 +1,13 @@
 ---
+# A name sway doesn't know would break every binding that uses $mod.
+- name: Check the sway modifier key
+  ansible.builtin.assert:
+    that: sway_mod_key in ['Mod1', 'Alt', 'Mod4', 'Super', 'Control', 'Ctrl', 'Mod3', 'Mod5']
+    fail_msg: >-
+      sway_mod_key must be a modifier name such as Mod4 (Super/Windows) or
+      Mod1 (Alt), not '{{ sway_mod_key }}'.
+    quiet: true
+
 - name: Install sway and related packages
   ansible.builtin.dnf:
     name: "{{ sway_packages }}"
@@ -32,6 +41,17 @@
     - 1000-idle.conf
     - 1000-keyboard.conf
     - 1002-wallpaper.conf
+  notify: Reload sway
+
+# $mod is expanded as the main config is read, before config.d is included, so
+# it has to be set there. The file is %config(noreplace), so package updates
+# keep this edit (a new upstream version lands in config.rpmnew).
+- name: Set the sway modifier key
+  ansible.builtin.lineinfile:
+    path: /etc/sway/config
+    regexp: '^set \$mod '
+    line: "set $mod {{ sway_mod_key }}"
+    insertbefore: BOF
   notify: Reload sway
 
 # Sway reads this when it starts, so it goes in /etc/environment (applied by

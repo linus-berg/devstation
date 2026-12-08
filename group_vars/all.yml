@@ -4,3 +4,4 @@ workstation_user: "{{ lookup('env', 'USER') }}"
 workstation_home: "{{ lookup('env', 'HOME') }}"
 
 sway_caps_lock_rebind: true
+sway_mod_key: Mod1  # Alt

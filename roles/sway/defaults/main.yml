@@ -1,6 +1,10 @@
 ---
 sway_cfg_dir: /etc/sway/config.d
 
+# Modifier for the sway key bindings ($mod): Mod4 is the Super/Windows key,
+# Mod1 is Alt.
+sway_mod_key: Mod4
+
 # Keyboard settings
 sway_kb_layout: "us,se"
 sway_kb_options: "grp:win_space_toggle"
